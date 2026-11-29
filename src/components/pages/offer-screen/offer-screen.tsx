@@ -14,13 +14,13 @@ import Header from '../../header/header';
 function OfferPage(): JSX.Element {
   const { id } = useParams<{ id: string }>();
   const dispatch = useAppDispatch();
-  const offer = useAppSelector((state) => state.offer);
-  const nearPlaces = useAppSelector((state) => state.nearPlaces);
-  const reviews = useAppSelector((state) => state.reviews);
-  const isOfferLoading = useAppSelector((state) => state.isOfferLoading);
+  const offer = useAppSelector((state) => state.offer.offer);
+  const nearPlaces = useAppSelector((state) => state.offer.nearPlaces);
+  const reviews = useAppSelector((state) => state.reviews.reviews);
+  const isOfferLoading = useAppSelector((state) => state.offer.isOfferLoading);
   const [activeOfferId, setActiveOfferId] = useState<string | null>(null);
 
-  const authorizationStatus = useAppSelector((state) => state.authorizationStatus);
+  const authorizationStatus = useAppSelector((state) => state.user.authorizationStatus);
 
   useEffect(() => {
     if (id) {

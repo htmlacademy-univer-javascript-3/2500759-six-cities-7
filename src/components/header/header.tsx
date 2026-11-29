@@ -1,15 +1,15 @@
 import { Link } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { AppRoute, AuthorizationStatus } from '../../const';
-import { setAuthorizationStatus, setUser } from '../../store/actions';
+import { setAuthorizationStatus, setUser } from '../../store/user/user-actions';
+import { selectFavoriteCount } from '../../store/offers/offers-selectors';
 
 function Header(): JSX.Element {
   const dispatch = useAppDispatch();
-  const authorizationStatus = useAppSelector((state) => state.authorizationStatus);
-  const user = useAppSelector((state) => state.user);
-  const offers = useAppSelector((state) => state.offers);
+  const authorizationStatus = useAppSelector((state) => state.user.authorizationStatus);
+  const user = useAppSelector((state) => state.user.user);
 
-  const favoriteCount = offers.filter((offer) => offer.isFavorite).length;
+  const favoriteCount = useAppSelector(selectFavoriteCount);
 
   const handleSignOut = (evt: React.MouseEvent) => {
     evt.preventDefault();

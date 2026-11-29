@@ -1,5 +1,8 @@
 import type { AppThunk } from './index';
-import { loadOffersRequest, loadOffersSuccess, loadOffersError, setAuthorizationStatus, setUser, setOffer, setOfferLoading, setNearPlaces, setReviews, addReview } from './actions';
+import { loadOffersRequest, loadOffersSuccess, loadOffersError } from './offers/offers-actions';
+import { setOffer, setNearPlaces, setOfferLoading } from './offer/offer-actions';
+import { setReviews, addReview } from './reviews/reviews-actions';
+import { setAuthorizationStatus, setUser } from './user/user-actions';
 import type { OfferType } from '../types/offer';
 import { AuthorizationStatus } from '../const';
 import type { AuthInfo } from '../types/user';
