@@ -3,10 +3,10 @@ import { useAppSelector } from '../../../store/hooks';
 import type { OfferType } from '../../../types/offer';
 import { AppRoute, getOfferRoute } from '../../../const';
 import Header from '../../header/header';
+import { selectFavoriteOffers } from '../../../store/offers/offers-selectors';
 
 function FavoritesPage(): JSX.Element {
-  const offers = useAppSelector((state) => state.offers);
-  const favoriteOffers = offers.filter((offer) => offer.isFavorite);
+  const favoriteOffers = useAppSelector(selectFavoriteOffers);
 
   const grouped = favoriteOffers.reduce<Record<string, OfferType[]>>(
     (acc, offer) => {

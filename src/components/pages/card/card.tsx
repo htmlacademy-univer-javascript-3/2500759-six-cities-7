@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { memo } from 'react';
 import classNames from 'classnames';
 import type { OfferPreviewType } from '../../../types/offer-preview';
 import { getOfferRoute } from '../../../const';
@@ -7,12 +8,12 @@ type CardVariant = 'main' | 'near';
 
 type CardProps = {
   offer: OfferPreviewType;
-  onMouseEnter?: () => void;
+  onMouseEnter?: (id: string) => void;
   onMouseLeave?: () => void;
   variant?: CardVariant;
 }
 
-function Card({offer, onMouseEnter, onMouseLeave, variant = 'main'}: CardProps): JSX.Element {
+const Card = memo(({offer, onMouseEnter, onMouseLeave, variant = 'main'}: CardProps): JSX.Element => {
   const {
     id,
     title,
@@ -27,7 +28,7 @@ function Card({offer, onMouseEnter, onMouseLeave, variant = 'main'}: CardProps):
   const isMain = variant === 'main';
 
   return (
-    <article className={classNames('place-card', {'cities__card': isMain, 'near-places__card': !isMain,})} onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}>
+    <article className={classNames('place-card', {'cities__card': isMain, 'near-places__card': !isMain,})} onMouseEnter={() => onMouseEnter?.(offer.id)} onMouseLeave={() => onMouseLeave?.()}>
       {isPremium && (<div className="place-card__mark"><span>Premium</span></div>)}
       <div className={classNames('place-card__image-wrapper', {'cities__image-wrapper': isMain, 'near-places__image-wrapper': !isMain,})}>
         <Link to={getOfferRoute(id)}>
@@ -60,6 +61,8 @@ function Card({offer, onMouseEnter, onMouseLeave, variant = 'main'}: CardProps):
       </div>
     </article>
   );
-}
+});
+
+Card.displayName = 'Card';
 
 export default Card;

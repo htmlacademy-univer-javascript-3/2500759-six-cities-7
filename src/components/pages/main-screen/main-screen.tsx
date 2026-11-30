@@ -1,6 +1,6 @@
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { useState, useMemo } from 'react';
-import { changeCity } from '../../../store/actions';
+import { changeCity } from '../../../store/city/city-actions';
 import CitiesList from '../../cities-list/cities-list';
 import { CityName, SortType } from '../../../const';
 import OfferList from '../../offer-list/offer-list';
@@ -9,6 +9,7 @@ import SortingOptions from '../../sorting-options/sorting-options';
 import { sortOffers } from '../../../utils';
 import Spinner from '../../spinner/spinner';
 import Header from '../../header/header';
+import { selectFilteredOffers } from '../../../store/offers/offers-selectors';
 
 type MainPageProps = {
   cardsCount: number;
@@ -16,17 +17,13 @@ type MainPageProps = {
 
 function MainPage({cardsCount}:MainPageProps): JSX.Element {
   const dispatch = useAppDispatch();
-  const city = useAppSelector((state) => state.city);
-  const offers = useAppSelector((state) => state.offers);
-  const isLoading = useAppSelector((state) => state.isLoading);
+  const city = useAppSelector((state) => state.city.city);
+  const isLoading = useAppSelector((state) => state.offers.isLoading);
 
   const [activeOfferId, setActiveOfferId] = useState<string | null>(null);
   const [sort, setSort] = useState(SortType.Popular);
 
-  const filteredOffers = useMemo(
-    () => offers.filter((offer) => offer.city.name === city),
-    [offers, city]
-  );
+  const filteredOffers = useAppSelector(selectFilteredOffers);
 
   const visibleOffers = useMemo(
     () => sortOffers(filteredOffers, sort).slice(0, cardsCount),

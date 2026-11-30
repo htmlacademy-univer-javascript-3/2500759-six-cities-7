@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import Card from '../pages/card/card';
 import type { OfferPreviewType } from '../../types/offer-preview';
 
@@ -7,10 +8,13 @@ type NearPlacesListProps = {
 };
 
 function NearPlacesList({offers, onCardHover}: NearPlacesListProps): JSX.Element {
+  const handleMouseLeave = useCallback(() => {
+    onCardHover(null);
+  }, [onCardHover]);
   return(
     <div className="near-places__list places__list">
       {offers.map((offer) => (
-        <Card key={offer.id} offer={offer} variant="near" onMouseEnter={() => onCardHover(offer.id)} onMouseLeave={() => onCardHover(null)}/>
+        <Card key={offer.id} offer={offer} variant="near" onMouseEnter={onCardHover} onMouseLeave={handleMouseLeave}/>
       ))}
     </div>
   );

@@ -2,11 +2,21 @@ import { configureStore } from '@reduxjs/toolkit';
 import type { ThunkAction } from '@reduxjs/toolkit';
 import type { AnyAction } from 'redux';
 import type { AxiosInstance } from 'axios';
-import reducer from './reducer';
+import cityReducer from './city/city-reducer';
+import offersReducer from './offers/offers-reducer';
+import offerReducer from './offer/offer-reducer';
+import reviewsReducer from './reviews/reviews-reducer';
+import userReducer from './user/user-reducer';
 import { api } from '../api';
 
 export const store = configureStore({
-  reducer,
+  reducer: {
+    city: cityReducer,
+    offers: offersReducer,
+    offer: offerReducer,
+    reviews: reviewsReducer,
+    user: userReducer,
+  },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
       thunk: { extraArgument: api },
