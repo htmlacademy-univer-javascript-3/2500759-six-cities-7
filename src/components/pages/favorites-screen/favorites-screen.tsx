@@ -1,12 +1,23 @@
 import { Link } from 'react-router-dom';
-import { useAppSelector } from '../../../store/hooks';
+import { useEffect } from 'react';
+import { useAppSelector, useAppDispatch } from '../../../store/hooks';
+import { fetchFavoriteOffers, toggleFavorite } from '../../../store/api-actions';
 import type { OfferType } from '../../../types/offer';
 import { AppRoute, getOfferRoute } from '../../../const';
 import Header from '../../header/header';
 import { selectFavoriteOffers } from '../../../store/offers/offers-selectors';
 
 function FavoritesPage(): JSX.Element {
+  const dispatch = useAppDispatch();
   const favoriteOffers = useAppSelector(selectFavoriteOffers);
+
+  useEffect(() => {
+    dispatch(fetchFavoriteOffers());
+  }, [dispatch]);
+
+  const handleRemoveFavorite = (offerId: string) => {
+    void dispatch(toggleFavorite(offerId, false));
+  };
 
   const grouped = favoriteOffers.reduce<Record<string, OfferType[]>>(
     (acc, offer) => {
@@ -65,7 +76,7 @@ function FavoritesPage(): JSX.Element {
                                 <b className="place-card__price-value">&euro;{offer.price}</b>
                                 <span className="place-card__price-text">&#47;&nbsp;night</span>
                               </div>
-                              <button className="place-card__bookmark-button place-card__bookmark-button--active button" type="button">
+                              <button className="place-card__bookmark-button place-card__bookmark-button--active button" type="button" onClick={() => handleRemoveFavorite(offer.id)}>
                                 <svg className="place-card__bookmark-icon" width="18" height="19">
                                   <use xlinkHref="#icon-bookmark"></use>
                                 </svg>

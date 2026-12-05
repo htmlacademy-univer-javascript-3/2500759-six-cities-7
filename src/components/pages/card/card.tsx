@@ -1,6 +1,10 @@
 import { Link } from 'react-router-dom';
 import { memo } from 'react';
 import classNames from 'classnames';
+import { useNavigate } from 'react-router-dom';
+import { useAppDispatch, useAppSelector } from '../../../store/hooks';
+import { toggleFavorite } from '../../../store/api-actions';
+import { AppRoute, AuthorizationStatus } from '../../../const';
 import type { OfferPreviewType } from '../../../types/offer-preview';
 import { getOfferRoute } from '../../../const';
 
@@ -14,6 +18,22 @@ type CardProps = {
 }
 
 const Card = memo(({offer, onMouseEnter, onMouseLeave, variant = 'main'}: CardProps): JSX.Element => {
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+  const authorizationStatus = useAppSelector((state) => state.user.authorizationStatus);
+
+  const handleFavoriteClick = (evt: React.MouseEvent) => {
+    evt.preventDefault();
+    evt.stopPropagation();
+
+    if (authorizationStatus !== AuthorizationStatus.Auth) {
+      navigate(AppRoute.Login);
+      return;
+    }
+
+    void dispatch(toggleFavorite(offer.id, !offer.isFavorite));
+  };
+
   const {
     id,
     title,
@@ -41,7 +61,7 @@ const Card = memo(({offer, onMouseEnter, onMouseLeave, variant = 'main'}: CardPr
             <b className="place-card__price-value">&euro;{price}</b>
             <span className="place-card__price-text">&#47;&nbsp;night</span>
           </div>
-          <button className={classNames('place-card__bookmark-button', 'button', {'place-card__bookmark-button--active': isFavorite,})} type="button" >
+          <button className={classNames('place-card__bookmark-button', 'button', {'place-card__bookmark-button--active': isFavorite,})} type="button" onClick={handleFavoriteClick}>
             <svg className="place-card__bookmark-icon" width="18" height="19">
               <use xlinkHref="#icon-bookmark"></use>
             </svg>

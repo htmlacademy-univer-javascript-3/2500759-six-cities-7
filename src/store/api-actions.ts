@@ -1,5 +1,5 @@
 import type { AppThunk } from './index';
-import { loadOffersRequest, loadOffersSuccess, loadOffersError } from './offers/offers-actions';
+import { loadOffersRequest, loadOffersSuccess, loadOffersError, setFavoriteOffers, updateFavorite } from './offers/offers-actions';
 import { setOffer, setNearPlaces, setOfferLoading } from './offer/offer-actions';
 import { setReviews, addReview } from './reviews/reviews-actions';
 import { setAuthorizationStatus, setUser } from './user/user-actions';
@@ -86,3 +86,25 @@ export const postReview = (data: {offerId: string; comment: string; rating: numb
     return false;
   }
 };
+
+export const fetchFavoriteOffers = (): AppThunk => async (dispatch, _getState, api) => {
+  try {
+    const { data } = await api.get<OfferType[]>('/favorite');
+    dispatch(setFavoriteOffers(data));
+  } catch {
+    dispatch(setFavoriteOffers([]));
+  }
+};
+
+export const toggleFavorite = (offerId: string, status: boolean): AppThunk<Promise<boolean>> =>
+  async (dispatch, _getState, api) => {
+    try {
+      const { data } = await api.post<OfferType>(
+        `/favorite/${offerId}/${status ? 1 : 0}`
+      );
+      dispatch(updateFavorite(data));
+      return true;
+    } catch {
+      return false;
+    }
+  };

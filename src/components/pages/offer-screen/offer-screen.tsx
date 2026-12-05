@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import ReviewForm from '../../review-form/review-form';
 import NotFoundPage from '../not-found-screen/not-found-screen';
@@ -10,10 +10,13 @@ import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { fetchOffer, fetchNearPlaces, fetchReviews } from '../../../store/api-actions';
 import Spinner from '../../spinner/spinner';
 import Header from '../../header/header';
+import { toggleFavorite } from '../../../store/api-actions';
+import { AppRoute } from '../../../const';
 
 function OfferPage(): JSX.Element {
   const { id } = useParams<{ id: string }>();
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const offer = useAppSelector((state) => state.offer.offer);
   const nearPlaces = useAppSelector((state) => state.offer.nearPlaces);
   const reviews = useAppSelector((state) => state.reviews.reviews);
@@ -37,6 +40,15 @@ function OfferPage(): JSX.Element {
   if (!offer) {
     return <NotFoundPage/>;
   }
+
+  const handleFavoriteClick = (evt: React.MouseEvent) => {
+    evt.preventDefault();
+    if (authorizationStatus !== AuthorizationStatus.Auth) {
+      navigate(AppRoute.Login);
+      return;
+    }
+    void dispatch(toggleFavorite(offer.id, !offer.isFavorite));
+  };
 
   const {
     title,
@@ -79,7 +91,7 @@ function OfferPage(): JSX.Element {
                 <h1 className="offer__name">
                   {title}
                 </h1>
-                <button className={`offer__bookmark-button button${isFavorite ? ' offer__bookmark-button--active' : ''}`} type="button">
+                <button className={`offer__bookmark-button button${isFavorite ? ' offer__bookmark-button--active' : ''}`} type="button" onClick={handleFavoriteClick}>
                   <svg className="offer__bookmark-icon" width="31" height="33">
                     <use xlinkHref="#icon-bookmark"></use>
                   </svg>
