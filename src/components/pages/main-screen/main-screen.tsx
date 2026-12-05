@@ -10,6 +10,7 @@ import { sortOffers } from '../../../utils';
 import Spinner from '../../spinner/spinner';
 import Header from '../../header/header';
 import { selectFilteredOffers } from '../../../store/offers/offers-selectors';
+import EmptyMain from '../../main-empty/main-empty';
 
 type MainPageProps = {
   cardsCount: number;
@@ -49,19 +50,23 @@ function MainPage({cardsCount}:MainPageProps): JSX.Element {
             <CitiesList currentCity={city} onCityChange={handleCityChange} />
           </section>
         </div>
-        <div className="cities">
-          <div className="cities__places-container container">
-            <section className="cities__places places">
-              <h2 className="visually-hidden">Places</h2>
-              <b className="places__found">{filteredOffers.length} places to stay in {city}</b>
-              <SortingOptions currentSort={sort} onSortChange={setSort} />
-              <OfferList offers={visibleOffers} onCardHover={setActiveOfferId}/>
-            </section>
-            <div className="cities__right-section">
-              <Map offers={visibleOffers} activeOfferId={activeOfferId}/>
+        {filteredOffers.length === 0 ? (
+          <EmptyMain city={city} />
+        ) : (
+          <div className="cities">
+            <div className="cities__places-container container">
+              <section className="cities__places places">
+                <h2 className="visually-hidden">Places</h2>
+                <b className="places__found">{filteredOffers.length} places to stay in {city}</b>
+                <SortingOptions currentSort={sort} onSortChange={setSort} />
+                <OfferList offers={visibleOffers} onCardHover={setActiveOfferId}/>
+              </section>
+              <div className="cities__right-section">
+                <Map offers={visibleOffers} activeOfferId={activeOfferId}/>
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </main>
     </div>
   );
