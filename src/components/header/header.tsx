@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { AppRoute, AuthorizationStatus } from '../../const';
 import { setAuthorizationStatus, setUser } from '../../store/user/user-actions';
+import { setFavoriteOffers } from '../../store/offers/offers-actions';
 import { selectFavoriteCount } from '../../store/offers/offers-selectors';
 
 function Header(): JSX.Element {
@@ -13,9 +14,10 @@ function Header(): JSX.Element {
 
   const handleSignOut = (evt: React.MouseEvent) => {
     evt.preventDefault();
-    localStorage.removeItem('token');
+    localStorage.removeItem('six-cities-token');
     dispatch(setAuthorizationStatus(AuthorizationStatus.NoAuth));
     dispatch(setUser(null));
+    dispatch(setFavoriteOffers([]));
   };
 
   return (

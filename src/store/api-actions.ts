@@ -20,7 +20,7 @@ export const loadOffers = (): AppThunk => async (dispatch, _getState, api) => {
 };
 
 export const checkAuth = (): AppThunk => async (dispatch, _getState, api) => {
-  const token = localStorage.getItem('token');
+  const token = localStorage.getItem('six-cities-token');
   if (!token) {
     dispatch(setAuthorizationStatus(AuthorizationStatus.NoAuth));
     return;
@@ -29,6 +29,8 @@ export const checkAuth = (): AppThunk => async (dispatch, _getState, api) => {
     const {data} = await api.get<AuthInfo>('/login');
     dispatch(setAuthorizationStatus(AuthorizationStatus.Auth));
     dispatch(setUser(data));
+    const {data: favoriteOffers} = await api.get<OfferType[]>('/favorite');
+    dispatch(setFavoriteOffers(favoriteOffers));
   } catch {
     dispatch(setAuthorizationStatus(AuthorizationStatus.NoAuth));
   }
@@ -38,9 +40,11 @@ export const login = (credentials: {email: string; password: string}): AppThunk<
   async (dispatch, _getState, api) => {
     try {
       const {data} = await api.post<AuthInfo>('/login', credentials);
-      localStorage.setItem('token', data.token);
+      localStorage.setItem('six-cities-token', data.token);
       dispatch(setAuthorizationStatus(AuthorizationStatus.Auth));
       dispatch(setUser(data));
+      const {data: favoriteOffers} = await api.get<OfferType[]>('/favorite');
+      dispatch(setFavoriteOffers(favoriteOffers));
       return true;
     } catch {
       return false;

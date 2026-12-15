@@ -17,7 +17,7 @@ describe('Routing', () => {
       <Provider store={store}>
         <MemoryRouter initialEntries={['/']}>
           <Routes>
-            <Route path={AppRoute.Main} element={<MainPage cardsCount={5} />} />
+            <Route path={AppRoute.Main} element={<MainPage />} />
             <Route path={AppRoute.NotFound} element={<NotFoundPage />} />
           </Routes>
         </MemoryRouter>

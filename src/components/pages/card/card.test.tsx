@@ -74,4 +74,17 @@ describe('Card', () => {
 
     expect(screen.getByText('Login page')).toBeInTheDocument();
   });
+
+  it('should round rating in stars', () => {
+    const store = createMockStore();
+    render(
+      <Provider store={store}>
+        <MemoryRouter>
+          <Card offer={{ ...mockOffer, rating: 3.1 }} />
+        </MemoryRouter>
+      </Provider>
+    );
+    const stars = document.querySelector('.place-card__stars span') as HTMLElement;
+    expect(stars.style.width).toBe('60%');
+  });
 });

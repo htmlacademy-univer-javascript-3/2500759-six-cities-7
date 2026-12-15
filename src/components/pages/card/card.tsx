@@ -70,7 +70,7 @@ const Card = memo(({offer, onMouseEnter, onMouseLeave, variant = 'main'}: CardPr
         </div>
         <div className="place-card__rating rating">
           <div className="place-card__stars rating__stars">
-            <span style={{width: `${(rating / 5) * 100}%`}}></span>
+            <span style={{width: `${(Math.round(rating) / 5) * 100}%`}}></span>
             <span className="visually-hidden">Rating</span>
           </div>
         </div>

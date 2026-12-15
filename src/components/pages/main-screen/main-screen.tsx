@@ -12,11 +12,7 @@ import Header from '../../header/header';
 import { selectFilteredOffers } from '../../../store/offers/offers-selectors';
 import EmptyMain from '../../main-empty/main-empty';
 
-type MainPageProps = {
-  cardsCount: number;
-}
-
-function MainPage({cardsCount}:MainPageProps): JSX.Element {
+function MainPage(): JSX.Element {
   const dispatch = useAppDispatch();
   const city = useAppSelector((state) => state.city.city);
   const isLoading = useAppSelector((state) => state.offers.isLoading);
@@ -26,9 +22,9 @@ function MainPage({cardsCount}:MainPageProps): JSX.Element {
 
   const filteredOffers = useAppSelector(selectFilteredOffers);
 
-  const visibleOffers = useMemo(
-    () => sortOffers(filteredOffers, sort).slice(0, cardsCount),
-    [filteredOffers, sort, cardsCount]
+  const sortedOffers = useMemo(
+    () => sortOffers(filteredOffers, sort),
+    [filteredOffers, sort]
   );
 
   const handleCityChange = (newCity: CityName) => {
@@ -59,10 +55,10 @@ function MainPage({cardsCount}:MainPageProps): JSX.Element {
                 <h2 className="visually-hidden">Places</h2>
                 <b className="places__found">{filteredOffers.length} places to stay in {city}</b>
                 <SortingOptions currentSort={sort} onSortChange={setSort} />
-                <OfferList offers={visibleOffers} onCardHover={setActiveOfferId}/>
+                <OfferList offers={sortedOffers} onCardHover={setActiveOfferId}/>
               </section>
               <div className="cities__right-section">
-                <Map offers={visibleOffers} activeOfferId={activeOfferId}/>
+                <Map offers={sortedOffers} activeOfferId={activeOfferId}/>
               </div>
             </div>
           </div>
