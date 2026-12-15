@@ -31,19 +31,16 @@ function ReviewForm({offerId}: ReviewFormProps): JSX.Element {
     setIsSubmitting(true);
 
     try {
-      const success = await dispatch(
+      await dispatch(
         postReview({
           offerId,
           comment: formData.review,
           rating: formData.rating,
         })
       );
-
-      if (success) {
-        setFormData({ rating: 0, review: '' });
-      } else {
-        setError('Не удалось отправить комментарий');
-      }
+      setFormData({ rating: 0, review: '' });
+    } catch {
+      setError('Не удалось отправить комментарий');
     } finally {
       setIsSubmitting(false);
     }

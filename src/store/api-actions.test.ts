@@ -110,33 +110,33 @@ describe('fetchReviews', () => {
 });
 
 describe('postReview', () => {
-  it('should dispatch addReview on success and return true', async () => {
+  it('should dispatch addReview on success', async () => {
     const api = { post: vi.fn().mockResolvedValue({ data: mockReview }) };
     const dispatch = vi.fn();
 
-    const result = await postReview({ offerId: '1', comment: 'Great!', rating: 4 })(
+    await postReview({ offerId: '1', comment: 'Great!', rating: 4 })(
       dispatch,
       () => mockRootState,
       api as never
     );
 
     expect(dispatch).toHaveBeenCalledWith(addReview(mockReview));
-    expect(result).toBe(true);
   });
 
-  it('should return false on failure', async () => {
+  it('should throw on failure', async () => {
     const api = { post: vi.fn().mockRejectedValue(new Error('Error')) };
     const dispatch = vi.fn();
 
-    const result = await postReview({ offerId: '1', comment: 'Great!', rating: 4 })(
-      dispatch,
-      () => mockRootState,
-      api as never
-    );
-
-    expect(result).toBe(false);
+    await expect(
+      postReview({ offerId: '1', comment: 'Great!', rating: 4 })(
+        dispatch,
+        () => mockRootState,
+        api as never
+      )
+    ).rejects.toThrow('Error');
   });
 });
+
 
 describe('fetchFavoriteOffers', () => {
   it('should dispatch setFavoriteOffers on success', async () => {

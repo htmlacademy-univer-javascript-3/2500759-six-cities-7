@@ -81,14 +81,9 @@ export const fetchReviews = (id:string): AppThunk => async (dispatch, _getState,
   }
 };
 
-export const postReview = (data: {offerId: string; comment: string; rating: number}): AppThunk<Promise<boolean>> => async (dispatch, _getState, api) => {
-  try {
-    const {data: newComment} = await api.post<ReviewType>(`/comments/${data.offerId}`, {comment: data.comment, rating: data.rating});
-    dispatch(addReview(newComment));
-    return true;
-  } catch {
-    return false;
-  }
+export const postReview = (data: {offerId: string; comment: string; rating: number}): AppThunk<Promise<void>> => async (dispatch, _getState, api) => {
+  const {data: newComment} = await api.post<ReviewType>(`/comments/${data.offerId}`, {comment: data.comment, rating: data.rating});
+  dispatch(addReview(newComment));
 };
 
 export const fetchFavoriteOffers = (): AppThunk => async (dispatch, _getState, api) => {

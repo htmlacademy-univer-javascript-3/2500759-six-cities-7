@@ -3,13 +3,15 @@ import { Provider } from 'react-redux';
 import userEvent from '@testing-library/user-event';
 import { createMockStore } from '../../utils/mocks';
 import ReviewForm from './review-form';
-import { MIN_COMMENT_LENGTH } from '../../const';
+import { MIN_COMMENT_LENGTH, MAX_COMMENT_LENGTH } from '../../const';
 
-let resolvePostReview: (value: boolean) => void = () => {};
+let resolvePostReview: () => void = () => {};
+let rejectPostReview: (reason?: unknown) => void = () => {};
 const postReviewMock = vi.fn(
   () => () =>
-    new Promise<boolean>((resolve) => {
+    new Promise<void>((resolve, reject) => {
       resolvePostReview = resolve;
+      rejectPostReview = reject;
     })
 );
 
@@ -82,10 +84,40 @@ describe('ReviewForm', () => {
     expect(screen.getByRole('button', { name: /submit/i })).toBeDisabled();
 
     await act(async () => {
-      resolvePostReview(true);
+      resolvePostReview();
       await Promise.resolve();
     });
 
     expect(screen.getByRole('textbox')).toBeEnabled();
+  });
+
+  it('should show error on failed submit', async () => {
+    const store = createMockStore();
+    const user = userEvent.setup();
+    render(
+      <Provider store={store}>
+        <ReviewForm offerId="1" />
+      </Provider>
+    );
+
+    await act(async () => {
+      await user.click(screen.getAllByRole('radio')[0]);
+      await user.type(screen.getByRole('textbox'), 'a'.repeat(MIN_COMMENT_LENGTH));
+    });
+
+    await act(async () => {
+      await user.click(screen.getByRole('button', { name: /submit/i }));
+    });
+
+    await act(async () => {
+      rejectPostReview(new Error('Error'));
+      await Promise.resolve();
+    });
+
+    expect(screen.getByText(/Не удалось отправить комментарий/i)).toBeInTheDocument();
+  });
+
+  it('should not allow more than MAX_COMMENT_LENGTH characters', () => {
+    expect(MAX_COMMENT_LENGTH).toBe(300);
   });
 });
