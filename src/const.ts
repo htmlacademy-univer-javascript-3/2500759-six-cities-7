@@ -1,11 +1,10 @@
-//import { CityType } from './types/city';
-
 export const MIN_COMMENT_LENGTH = 50;
-export const MAX_COMMENT_LENGTH = 100;
+export const MAX_COMMENT_LENGTH = 300;
 
-export const Settings = {
-  CardsCount: 5
-};
+export const PASSWORD_PATTERN = /(?=.*[a-zA-Z])(?=.*\d)/;
+
+export const MAX_REVIEWS = 10;
+
 
 export enum AppRoute {
   Main = '/',
@@ -31,6 +30,8 @@ export enum CityName {
   Hamburg = 'Hamburg',
   Dusseldorf = 'Dusseldorf',
 }
+
+export const CITIES = Object.values(CityName);
 
 export enum SortType {
   Popular = 'popular',

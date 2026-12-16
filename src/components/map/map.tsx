@@ -10,9 +10,10 @@ type MapProps = {
   offers: OfferPreviewType[];
   variant?: MapVariant;
   activeOfferId: string | null;
+  currentOfferId?: string | null;
 };
 
-function Map({ offers, variant = 'main', activeOfferId }: MapProps): JSX.Element {
+function Map({ offers, variant = 'main', activeOfferId, currentOfferId = null }: MapProps): JSX.Element {
   const mapRef = useRef<HTMLDivElement>(null);
   const markersRef = useRef<globalThis.Map<string, L.Marker>>(
     new globalThis.Map<string, L.Marker>()
@@ -69,9 +70,13 @@ function Map({ offers, variant = 'main', activeOfferId }: MapProps): JSX.Element
     });
 
     markersRef.current.forEach((marker, id) => {
-      marker.setIcon(id === activeOfferId ? activeIcon : defaultIcon);
+      if (variant === 'offer') {
+        marker.setIcon(id === currentOfferId ? activeIcon : defaultIcon);
+      } else {
+        marker.setIcon(id === activeOfferId ? activeIcon : defaultIcon);
+      }
     });
-  }, [activeOfferId]);
+  }, [activeOfferId, currentOfferId, variant]);
 
   return <div ref={mapRef} className={classNames('map', {'cities__map': variant === 'main', 'offer__map': variant === 'offer',})} style={{ height: '100%' }}/>;
 }

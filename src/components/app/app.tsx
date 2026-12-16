@@ -10,11 +10,7 @@ import OfferPage from '../../components/pages/offer-screen/offer-screen';
 import NotFoundPage from '../../components/pages/not-found-screen/not-found-screen';
 import PrivateRoute from '../../components/private-route/private-route';
 
-type AppProps = {
-  cardsCount: number;
-}
-
-function App({cardsCount}: AppProps): JSX.Element {
+function App(): JSX.Element {
   const dispatch = useAppDispatch();
   useEffect(() => {
     dispatch(loadOffers());
@@ -26,7 +22,7 @@ function App({cardsCount}: AppProps): JSX.Element {
       <Routes>
         <Route
           path={AppRoute.Main}
-          element={<MainPage cardsCount={cardsCount}/>}
+          element={<MainPage />}
         />
         <Route
           path={AppRoute.Favorites}

@@ -1,5 +1,5 @@
 import { useParams, useNavigate } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import ReviewForm from '../../review-form/review-form';
 import NotFoundPage from '../not-found-screen/not-found-screen';
 import { AuthorizationStatus } from '../../../const';
@@ -21,7 +21,6 @@ function OfferPage(): JSX.Element {
   const nearPlaces = useAppSelector((state) => state.offer.nearPlaces);
   const reviews = useAppSelector((state) => state.reviews.reviews);
   const isOfferLoading = useAppSelector((state) => state.offer.isOfferLoading);
-  const [activeOfferId, setActiveOfferId] = useState<string | null>(null);
 
   const authorizationStatus = useAppSelector((state) => state.user.authorizationStatus);
 
@@ -65,6 +64,8 @@ function OfferPage(): JSX.Element {
     images,
   } = offer;
 
+  const nearPlacesForMap = nearPlaces.slice(0, 3);
+
   return(
     <div className="page" >
       <Header />
@@ -73,7 +74,7 @@ function OfferPage(): JSX.Element {
         <section className="offer">
           <div className="offer__gallery-container container">
             <div className="offer__gallery">
-              {images.map((image) => (
+              {images.slice(0, 6).map((image) => (
                 <div className="offer__image-wrapper" key={image}>
                   <img className="offer__image" src={image} alt="Photo studio" />
                 </div>
@@ -100,20 +101,20 @@ function OfferPage(): JSX.Element {
               </div>
               <div className="offer__rating rating">
                 <div className="offer__stars rating__stars">
-                  <span style={{width: `${(rating / 5) * 100}%`}}></span>
+                  <span style={{width: `${(Math.round(rating) / 5) * 100}%`}}></span>
                   <span className="visually-hidden">Rating</span>
                 </div>
                 <span className="offer__rating-value rating__value">{rating}</span>
               </div>
               <ul className="offer__features">
                 <li className="offer__feature offer__feature--entire">
-                  {type}
+                  {type.charAt(0).toUpperCase() + type.slice(1)}
                 </li>
                 <li className="offer__feature offer__feature--bedrooms">
-                  {bedrooms} Bedrooms
+                  {bedrooms} {bedrooms === 1 ? 'Bedroom' : 'Bedrooms'}
                 </li>
                 <li className="offer__feature offer__feature--adults">
-                  Max {maxAdults} adults
+                  Max {maxAdults} {maxAdults === 1 ? 'adult' : 'adults'}
                 </li>
               </ul>
               <div className="offer__price">
@@ -153,12 +154,12 @@ function OfferPage(): JSX.Element {
               </section>
             </div>
           </div>
-          <Map offers={nearPlaces} variant="offer" activeOfferId={activeOfferId}/>
+          <Map offers={[...nearPlacesForMap, offer]} variant="offer" activeOfferId={null} currentOfferId={offer.id}/>
         </section>
         <div className="container">
           <section className="near-places places">
             <h2 className="near-places__title">Other places in the neighbourhood</h2>
-            <NearPlacesList offers={nearPlaces} onCardHover={setActiveOfferId}/>
+            <NearPlacesList offers={nearPlacesForMap} onCardHover={() => {}}/>
           </section>
         </div>
       </main>

@@ -1,9 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
-import { loadOffers, fetchOffer, fetchNearPlaces, fetchReviews, postReview, fetchFavoriteOffers, toggleFavorite } from './api-actions';
+import { loadOffers, fetchOffer, fetchNearPlaces, fetchReviews, postReview, fetchFavoriteOffers, toggleFavorite, checkAuth, login } from './api-actions';
 import { loadOffersRequest, loadOffersSuccess, loadOffersError, setFavoriteOffers, updateFavorite } from './offers/offers-actions';
 import { setOffer, setOfferLoading, setNearPlaces } from './offer/offer-actions';
 import { setReviews, addReview } from './reviews/reviews-actions';
-import { mockOffer, mockReview, mockRootState } from '../utils/mocks';
+import { mockOffer, mockReview, mockRootState, mockUser } from '../utils/mocks';
+import { setAuthorizationStatus, setUser } from './user/user-actions';
+import { AuthorizationStatus } from '../const';
 
 describe('loadOffers', () => {
   it('should dispatch loadOffersRequest and loadOffersSuccess on success', async () => {
@@ -108,33 +110,33 @@ describe('fetchReviews', () => {
 });
 
 describe('postReview', () => {
-  it('should dispatch addReview on success and return true', async () => {
+  it('should dispatch addReview on success', async () => {
     const api = { post: vi.fn().mockResolvedValue({ data: mockReview }) };
     const dispatch = vi.fn();
 
-    const result = await postReview({ offerId: '1', comment: 'Great!', rating: 4 })(
+    await postReview({ offerId: '1', comment: 'Great!', rating: 4 })(
       dispatch,
       () => mockRootState,
       api as never
     );
 
     expect(dispatch).toHaveBeenCalledWith(addReview(mockReview));
-    expect(result).toBe(true);
   });
 
-  it('should return false on failure', async () => {
+  it('should throw on failure', async () => {
     const api = { post: vi.fn().mockRejectedValue(new Error('Error')) };
     const dispatch = vi.fn();
 
-    const result = await postReview({ offerId: '1', comment: 'Great!', rating: 4 })(
-      dispatch,
-      () => mockRootState,
-      api as never
-    );
-
-    expect(result).toBe(false);
+    await expect(
+      postReview({ offerId: '1', comment: 'Great!', rating: 4 })(
+        dispatch,
+        () => mockRootState,
+        api as never
+      )
+    ).rejects.toThrow('Error');
   });
 });
+
 
 describe('fetchFavoriteOffers', () => {
   it('should dispatch setFavoriteOffers on success', async () => {
@@ -187,5 +189,53 @@ describe('toggleFavorite', () => {
     );
 
     expect(result).toBe(false);
+  });
+});
+
+describe('checkAuth', () => {
+  it('should set NoAuth if no token', async () => {
+    localStorage.removeItem('six-cities-token');
+    const api = { get: vi.fn() };
+    const dispatch = vi.fn();
+    checkAuth()(dispatch, () => mockRootState, api as never);
+    await vi.waitFor(() => {
+      expect(dispatch).toHaveBeenCalledWith(setAuthorizationStatus(AuthorizationStatus.NoAuth));
+    });
+    expect(api.get).not.toHaveBeenCalled();
+  });
+
+  it('should set Auth and user and load favorites on success', async () => {
+    localStorage.setItem('six-cities-token', 'test-token');
+    const api = { get: vi.fn()
+      .mockResolvedValueOnce({ data: mockUser })
+      .mockResolvedValueOnce({ data: [mockOffer] }) };
+    const dispatch = vi.fn();
+    checkAuth()(dispatch, () => mockRootState, api as never);
+    await vi.waitFor(() => {
+      expect(dispatch).toHaveBeenCalledWith(setAuthorizationStatus(AuthorizationStatus.Auth));
+      expect(dispatch).toHaveBeenCalledWith(setUser(mockUser));
+      expect(dispatch).toHaveBeenCalledWith(setFavoriteOffers([mockOffer]));
+    });
+  });
+
+  it('should set NoAuth on failure', async () => {
+    localStorage.setItem('six-cities-token', 'test-token');
+    const api = { get: vi.fn().mockRejectedValue(new Error('401')) };
+    const dispatch = vi.fn();
+    checkAuth()(dispatch, () => mockRootState, api as never);
+    await vi.waitFor(() => {
+      expect(dispatch).toHaveBeenCalledWith(setAuthorizationStatus(AuthorizationStatus.NoAuth));
+    });
+  });
+});
+
+describe('login', () => {
+  it('should store token under six-cities-token key', async () => {
+    localStorage.removeItem('six-cities-token');
+    const api = { post: vi.fn().mockResolvedValue({ data: mockUser }), get: vi.fn().mockResolvedValue({ data: [] }) };
+    const dispatch = vi.fn();
+    const result = await login({ email: 'test@test.com', password: 'password1' })(dispatch, () => mockRootState, api as never);
+    expect(result).toBe(true);
+    expect(localStorage.getItem('six-cities-token')).toBe(mockUser.token);
   });
 });

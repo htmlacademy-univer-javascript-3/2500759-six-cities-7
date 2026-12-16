@@ -1,15 +1,30 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { useAppDispatch } from '../../../store/hooks';
+import { useNavigate, Link, Navigate } from 'react-router-dom';
+import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { login } from '../../../store/api-actions';
-import { AppRoute } from '../../../const';
+import { changeCity } from '../../../store/city/city-actions';
+import { AppRoute, AuthorizationStatus, CityName, CITIES, PASSWORD_PATTERN } from '../../../const';
+
+
+function getRandomCity(): CityName {
+  return CITIES[Math.floor(Math.random() * CITIES.length)];
+}
 
 function LoginPage(): JSX.Element {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const authorizationStatus = useAppSelector((state) => state.user.authorizationStatus);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [randomCity] = useState<CityName>(getRandomCity);
+
+  if (authorizationStatus === AuthorizationStatus.Auth) {
+    return <Navigate to={AppRoute.Main} />;
+  }
+
+  const isPasswordValid = PASSWORD_PATTERN.test(password);
+  const isFormValid = email.trim().length > 0 && isPasswordValid;
 
   const handleSubmit = async (evt: React.FormEvent) => {
     evt.preventDefault();
@@ -20,6 +35,12 @@ function LoginPage(): JSX.Element {
     } else {
       setError('Неверный email или пароль');
     }
+  };
+
+  const handleCityClick = (evt: React.MouseEvent) => {
+    evt.preventDefault();
+    dispatch(changeCity(randomCity));
+    navigate(AppRoute.Main);
   };
 
   return(
@@ -71,13 +92,19 @@ function LoginPage(): JSX.Element {
                   onChange={(evt) => setPassword(evt.target.value)}
                 />
               </div>
-              <button className="login__submit form__submit button" type="submit">Sign in</button>
+              <button
+                className="login__submit form__submit button"
+                type="submit"
+                disabled={!isFormValid}
+              >
+                Sign in
+              </button>
             </form>
           </section>
           <section className="locations locations--login locations--current">
             <div className="locations__item">
-              <a className="locations__item-link" href="#">
-                <span>Amsterdam</span>
+              <a className="locations__item-link" href="#" onClick={handleCityClick}>
+                <span>{randomCity}</span>
               </a>
             </div>
           </section>

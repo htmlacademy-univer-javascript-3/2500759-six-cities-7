@@ -11,6 +11,7 @@ type ReviewFormProps = {
 function ReviewForm({offerId}: ReviewFormProps): JSX.Element {
   const dispatch = useAppDispatch();
   const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     rating: 0,
     review: '',
@@ -27,19 +28,22 @@ function ReviewForm({offerId}: ReviewFormProps): JSX.Element {
   const handleSubmit = async (evt: FormEvent) => {
     evt.preventDefault();
     setError(null);
+    setIsSubmitting(true);
 
-    const success = await dispatch(
-      postReview({
-        offerId,
-        comment: formData.review,
-        rating: formData.rating,
-      })
-    );
-
-    if (success) {
+    try {
+      await dispatch(
+        postReview({
+          offerId,
+          comment: formData.review,
+          rating: formData.rating,
+        })
+      );
       setFormData({ rating: 0, review: '' });
-    } else {
-      setError('Не удалось отправить комментарий');
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Неизвестная ошибка';
+      setError(`Не удалось отправить комментарий. ${message}`);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -64,6 +68,7 @@ function ReviewForm({offerId}: ReviewFormProps): JSX.Element {
               type="radio"
               checked={formData.rating === value}
               onChange={handleRatingChange}
+              disabled={isSubmitting}
             />
             <label
               htmlFor={`${value}-stars`}
@@ -84,6 +89,7 @@ function ReviewForm({offerId}: ReviewFormProps): JSX.Element {
         placeholder="Tell how was your stay, what you like and what can be improved"
         value={formData.review}
         onChange={handleReviewChange}
+        disabled={isSubmitting}
       />
       <div className="reviews__button-wrapper">
         {error && <p className="reviews__error">{error}</p>}
@@ -96,7 +102,7 @@ function ReviewForm({offerId}: ReviewFormProps): JSX.Element {
         <button
           className="reviews__submit form__submit button"
           type="submit"
-          disabled={!isValid}
+          disabled={!isValid || isSubmitting}
         >
           Submit
         </button>
@@ -106,4 +112,3 @@ function ReviewForm({offerId}: ReviewFormProps): JSX.Element {
 }
 
 export default ReviewForm;
-

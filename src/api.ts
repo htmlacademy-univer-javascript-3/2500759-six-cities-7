@@ -8,7 +8,7 @@ export const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token');
+    const token = localStorage.getItem('six-cities-token');
     if (token) {
       config.headers['X-Token'] = token;
     }
@@ -20,7 +20,7 @@ api.interceptors.response.use(
   (response) => response,
   (error: AxiosError) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem('token');
+      localStorage.removeItem('six-cities-token');
     }
     return Promise.reject(error);
   }
