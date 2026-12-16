@@ -39,8 +39,9 @@ function ReviewForm({offerId}: ReviewFormProps): JSX.Element {
         })
       );
       setFormData({ rating: 0, review: '' });
-    } catch {
-      setError('Не удалось отправить комментарий');
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Неизвестная ошибка';
+      setError(`Не удалось отправить комментарий. ${message}`);
     } finally {
       setIsSubmitting(false);
     }

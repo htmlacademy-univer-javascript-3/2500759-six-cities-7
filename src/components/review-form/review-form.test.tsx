@@ -110,11 +110,11 @@ describe('ReviewForm', () => {
     });
 
     await act(async () => {
-      rejectPostReview(new Error('Error'));
+      rejectPostReview(new Error('Network error'));
       await Promise.resolve();
     });
 
-    expect(screen.getByText(/Не удалось отправить комментарий/i)).toBeInTheDocument();
+    expect(screen.getByText(/Не удалось отправить комментарий\. Network error/i)).toBeInTheDocument();
   });
 
   it('should not allow more than MAX_COMMENT_LENGTH characters', () => {
