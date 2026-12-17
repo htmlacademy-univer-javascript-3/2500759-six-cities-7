@@ -2,7 +2,7 @@ import axios from 'axios';
 import type { AxiosError } from 'axios';
 
 export const api = axios.create({
-  baseURL: 'https://14.design.htmlacademy.pro/six-cities',
+  baseURL: 'https://16.design.htmlacademy.pro/six-cities',
   timeout: 5000,
 });
 
