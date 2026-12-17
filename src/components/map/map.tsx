@@ -40,6 +40,7 @@ function Map({ offers, variant = 'main', activeOfferId, currentOfferId = null }:
     }
 
     const map = L.map(mapRef.current).setView([52.37454, 4.897976], 13);
+    const markers = markersRef.current;
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '© OpenStreetMap contributors',
@@ -50,7 +51,7 @@ function Map({ offers, variant = 'main', activeOfferId, currentOfferId = null }:
     return () => {
       map.remove();
       mapInstanceRef.current = null;
-      markersRef.current.clear();
+      markers.clear();
     };
   }, []);
 
