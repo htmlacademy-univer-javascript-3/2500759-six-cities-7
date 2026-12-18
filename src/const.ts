@@ -5,6 +5,13 @@ export const PASSWORD_PATTERN = /(?=.*[a-zA-Z])(?=.*\d)/;
 
 export const MAX_REVIEWS = 10;
 
+export const RATING_TITLES: Record<number, string> = {
+  5: 'perfect',
+  4: 'good',
+  3: 'not bad',
+  2: 'badly',
+  1: 'terribly',
+};
 
 export enum AppRoute {
   Main = '/',
@@ -24,8 +31,8 @@ export enum AuthorizationStatus {
 
 export enum CityName {
   Paris = 'Paris',
-  Brussels = 'Brussels',
   Cologne = 'Cologne',
+  Brussels = 'Brussels',
   Amsterdam = 'Amsterdam',
   Hamburg = 'Hamburg',
   Dusseldorf = 'Dusseldorf',

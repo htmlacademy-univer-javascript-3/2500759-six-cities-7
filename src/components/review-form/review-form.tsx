@@ -1,6 +1,6 @@
 import { ChangeEvent, useState } from 'react';
 import type { FormEvent } from 'react';
-import { MIN_COMMENT_LENGTH, MAX_COMMENT_LENGTH } from '../../const';
+import { MIN_COMMENT_LENGTH, MAX_COMMENT_LENGTH, RATING_TITLES } from '../../const';
 import { useAppDispatch } from '../../store/hooks';
 import { postReview } from '../../store/api-actions';
 
@@ -73,7 +73,7 @@ function ReviewForm({offerId}: ReviewFormProps): JSX.Element {
             <label
               htmlFor={`${value}-stars`}
               className="reviews__rating-label form__rating-label"
-              title="rating"
+              title={RATING_TITLES[value]}
             >
               <svg className="form__star-image" width="37" height="33">
                 <use xlinkHref="#icon-star"></use>

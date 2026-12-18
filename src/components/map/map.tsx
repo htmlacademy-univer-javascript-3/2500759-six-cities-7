@@ -13,72 +13,105 @@ type MapProps = {
   currentOfferId?: string | null;
 };
 
+const createDefaultIcon = () =>
+  L.icon({
+    iconUrl: 'img/pin.svg',
+    iconSize: [40, 40],
+    iconAnchor: [20, 40],
+  });
+
+const createActiveIcon = () =>
+  L.icon({
+    iconUrl: 'img/pin-active.svg',
+    iconSize: [40, 40],
+    iconAnchor: [20, 40],
+  });
+
 function Map({ offers, variant = 'main', activeOfferId, currentOfferId = null }: MapProps): JSX.Element {
   const mapRef = useRef<HTMLDivElement>(null);
+  const mapInstanceRef = useRef<L.Map | null>(null);
   const markersRef = useRef<globalThis.Map<string, L.Marker>>(
     new globalThis.Map<string, L.Marker>()
   );
 
   useEffect(() => {
-    if (!mapRef.current) {
+    if (!mapRef.current || mapInstanceRef.current) {
       return;
     }
 
-    const firstOffer = offers[0];
-    const center: [number, number] = firstOffer
-      ? [firstOffer.city.location.latitude, firstOffer.city.location.longitude]
-      : [52.37454, 4.897976];
-    const zoom = firstOffer?.city.location.zoom ?? 13;
-    const map = L.map(mapRef.current).setView(center, zoom);
+    const map = L.map(mapRef.current).setView([52.37454, 4.897976], 13);
+    const markers = markersRef.current;
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '© OpenStreetMap contributors',
     }).addTo(map);
 
-    const defaultIcon = L.icon({
-      iconUrl: 'img/pin.svg',
-      iconSize: [40, 40],
-      iconAnchor: [20, 40],
-    });
+    mapInstanceRef.current = map;
+
+    return () => {
+      map.remove();
+      mapInstanceRef.current = null;
+      markers.clear();
+    };
+  }, []);
+
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map) {
+      return;
+    }
+
+    markersRef.current.forEach((marker) => marker.remove());
+    markersRef.current.clear();
+
+    const firstOffer = offers[0];
+    if (firstOffer) {
+      map.setView(
+        [firstOffer.city.location.latitude, firstOffer.city.location.longitude],
+        firstOffer.city.location.zoom ?? 13
+      );
+    }
+
+    const defaultIcon = createDefaultIcon();
+    const activeIcon = createActiveIcon();
 
     offers.forEach((offer) => {
+      const isActive = variant === 'offer'
+        ? offer.id === currentOfferId
+        : offer.id === activeOfferId;
+
       const marker = L.marker([offer.location.latitude, offer.location.longitude], {
-        icon: defaultIcon,
+        icon: isActive ? activeIcon : defaultIcon,
       })
         .addTo(map)
         .bindPopup(`<b>${offer.title}</b><br/>€${offer.price} / night`);
 
       markersRef.current.set(offer.id, marker);
     });
-
-    return () => {
-      map.remove();
-    };
-  }, [offers]);
+  }, [offers, variant, currentOfferId, activeOfferId]);
 
   useEffect(() => {
-    const defaultIcon = L.icon({
-      iconUrl: 'img/pin.svg',
-      iconSize: [40, 40],
-      iconAnchor: [20, 40],
-    });
+    if (variant !== 'main') {
+      return;
+    }
 
-    const activeIcon = L.icon({
-      iconUrl: 'img/pin-active.svg',
-      iconSize: [40, 40],
-      iconAnchor: [20, 40],
-    });
+    const defaultIcon = createDefaultIcon();
+    const activeIcon = createActiveIcon();
 
     markersRef.current.forEach((marker, id) => {
-      if (variant === 'offer') {
-        marker.setIcon(id === currentOfferId ? activeIcon : defaultIcon);
-      } else {
-        marker.setIcon(id === activeOfferId ? activeIcon : defaultIcon);
-      }
+      marker.setIcon(id === activeOfferId ? activeIcon : defaultIcon);
     });
-  }, [activeOfferId, currentOfferId, variant]);
+  }, [activeOfferId, variant]);
 
-  return <div ref={mapRef} className={classNames('map', {'cities__map': variant === 'main', 'offer__map': variant === 'offer',})} style={{ height: '100%' }}/>;
+  return (
+    <div
+      ref={mapRef}
+      className={classNames('map', {
+        'cities__map': variant === 'main',
+        'offer__map': variant === 'offer',
+      })}
+    />
+  );
 }
 
 export default Map;
